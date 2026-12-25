@@ -1,0 +1,16 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lesson4ULanguageApp", "Lesson4ULanguageApp.csproj", "{4EAC169B-8566-4E17-9EEE-BE5A0152E19F}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{4EAC169B-8566-4E17-9EEE-BE5A0152E19F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4EAC169B-8566-4E17-9EEE-BE5A0152E19F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4EAC169B-8566-4E17-9EEE-BE5A0152E19F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4EAC169B-8566-4E17-9EEE-BE5A0152E19F}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

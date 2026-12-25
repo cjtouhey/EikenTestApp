@@ -1,0 +1,93 @@
+@inject NavigationManager NavMan
+@inject IJSRuntime JS
+
+<button type="button" class="BackButton" @onclick="GoBackAsync" aria-label="Go back">
+    <svg class="BackButton__icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M19 12H5M11 18l-6-6 6-6" />
+    </svg>
+</button>
+
+<style>
+    .BackButton {
+        --bg: rgba(255, 255, 255, 0.85);
+        --bg-hover: rgba(241, 245, 249, 0.98);
+        --border: rgba(15, 23, 42, 0.12);
+        --fg: #0f172a;
+        --ring: #2563eb;
+
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        padding: 0;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        background: var(--bg);
+        color: var(--fg);
+        backdrop-filter: blur(10px);
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+        cursor: pointer;
+        user-select: none;
+        transition:
+            transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+            background-color 160ms ease,
+            border-color 160ms ease,
+            box-shadow 160ms ease;
+    }
+
+    .BackButton:hover {
+        background: var(--bg-hover);
+        border-color: rgba(15, 23, 42, 0.22);
+        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12);
+        transform: translateX(-2px);
+    }
+
+    .BackButton:active {
+        transform: translateX(-1px) scale(0.95);
+        box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+    }
+
+    .BackButton:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 3px;
+    }
+
+    .BackButton__icon {
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .BackButton:hover .BackButton__icon {
+        transform: translateX(-2px);
+    }
+
+    @@media (prefers-color-scheme: dark) {
+        .BackButton {
+            --bg: rgba(30, 41, 59, 0.8);
+            --bg-hover: rgba(51, 65, 85, 0.95);
+            --border: rgba(248, 250, 252, 0.14);
+            --fg: #f8fafc;
+            --ring: #60a5fa;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+        }
+    }
+
+    @@media (prefers-reduced-motion: reduce) {
+        .BackButton,
+        .BackButton__icon {
+            transition: none;
+        }
+    }
+</style>
+
+@code {
+    private Task GoBackAsync() =>
+        JS.InvokeVoidAsync("history.back").AsTask();
+}

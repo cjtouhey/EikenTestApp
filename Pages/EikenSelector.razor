@@ -1,0 +1,84 @@
+@page "/EikenSelect"
+@inject CurrentLevel currentLevel
+@inject NavigationManager Navigation
+
+
+<SimpleAnim />
+
+<BackButton/>
+
+<div class="jlpt-page">
+    <img class="jlpt-bg" src="/JLPTBG.jpeg" alt="JLPT selection background" />
+    <div class="jlpt-bg-scrim" aria-hidden="true"></div>
+
+    <div class="jlpt-content">
+        <header class="jlpt-header">
+            <span class="jlpt-kicker">Japanese Language Proficiency Test</span>
+            <h1 class="jlpt-title">Select Your Level</h1>
+        </header>
+
+        <div class="button-holder">
+            @foreach (var level in Levels)
+            {
+                <button type="button"
+                        class="jlpt-btn jlpt-btn--@level.Code.ToLower()"
+                        @onclick="() => SelectLevel(level.Index)">
+                    <span class="jlpt-btn-sheen" aria-hidden="true"></span>
+                    <span class="jlpt-btn-body">
+                        <span class="jlpt-code">@level.Code</span>
+                        <span class="jlpt-label">@level.Label</span>
+                        <span class="jlpt-desc">@level.Description</span>
+                    </span>
+                    <span class="jlpt-arrow" aria-hidden="true">→</span>
+                </button>
+            }
+        </div>
+    </div>
+</div>
+
+
+@code {
+    private sealed record JlptOption(int Index, string Code, string Label, string Description);
+
+    private static readonly JlptOption[] Levels =
+    [
+        new(0, "N5", "Eiken 5", "Basic everyday Japanese"),
+        new(1, "N4", "Eiken 4", "Core grammar & phrases"),
+        new(2, "N3", "Eiken 3", "Bridging basic & fluent"),
+        new(3, "N2", "Eiken Pre-2", "Natural everyday & work"),
+        new(4, "N1", "Eiken Pre-2 + ", "Advanced & nuanced"),
+        new(5, "N1", "Eiken 2", "Advanced & nuanced"),
+        new(6, "N1", "Eiken Pre-1 ", "Advanced & nuanced"),
+        new(7, "N1", "Eiken 1 ", "Advanced & nuanced")
+
+
+
+    ];
+
+    protected override void OnInitialized()
+    {
+        Console.WriteLine("Study type: " + currentLevel.CurrentStudyType);
+    }
+
+    private void SelectLevel(int index)
+    {
+        currentLevel.CurrentLevelIndex = index;
+
+        if (currentLevel.CurrentStudyType == 1) //Vocab
+        {
+            Navigation.NavigateTo("/vocab-hub");
+        }
+        
+        else if (currentLevel.CurrentStudyType == 0) // Convo
+        {
+            Navigation.NavigateTo("/EikenHub");
+        }
+        
+        else if (currentLevel.CurrentStudyType == 2) // Grammar
+        {
+          //  Navigation.NavigateTo("/study-hub");
+        }
+        
+       
+    }
+}

@@ -1,0 +1,255 @@
+@page "/EikenHub"
+@using EikenPractice
+@inject CurrentLevel currentLevel
+@inject NavigationManager Navigation
+
+<SimpleAnim />
+
+<div class="eiken-page">
+    <div class="eiken-shell">
+        <header class="eiken-header">
+            <div class="eiken-header-copy">
+                <span class="eiken-kicker">@LevelLabel(currentLevel.CurrentLevelIndex) · @StudyLabel(currentLevel.CurrentStudyType)</span>
+                <h1 class="eiken-title">Eiken Practice Hub</h1>
+                <p class="eiken-subtitle">
+                    Level Index @currentLevel.CurrentLevelIndex &middot; Study Type @currentLevel.CurrentStudyType
+                </p>
+            </div>
+
+            <div class="eiken-header-actions">
+                <button type="button" class="eiken-btn eiken-btn--ghost" @onclick="@(() => Navigation.NavigateTo("/EikenSelect"))">
+                    ← Levels
+                </button>
+                @if (_questions.Count > 0)
+                {
+                    <button type="button" class="eiken-btn eiken-btn--soft" @onclick="LoadQuestions">
+                        Shuffle Set
+                    </button>
+                }
+            </div>
+        </header>
+
+        @if (_questions.Count == 0)
+        {
+            <section class="eiken-glass eiken-empty">
+                <span class="eiken-pill">Not On This Level</span>
+                <h2 class="eiken-empty-title">No @StudyLabel(currentLevel.CurrentStudyType) questions for @LevelLabel(currentLevel.CurrentLevelIndex)</h2>
+                <p class="eiken-empty-text">
+                    @AvailableText()
+                </p>
+                <button type="button" class="eiken-btn eiken-btn--primary" @onclick="@(() => Navigation.NavigateTo("/EikenSelect"))">
+                    Return to Level Select
+                </button>
+            </section>
+        }
+        else
+        {
+            @if (_submitted)
+            {
+                var score = Score();
+                var pct = (int)Math.Round((double)score / _questions.Count * 100);
+
+                <section class="eiken-glass eiken-summary @(pct >= 60 ? "eiken-summary--pass" : "eiken-summary--retry")">
+                    <div>
+                        <span class="eiken-kicker">Session Complete</span>
+                        <h2 class="eiken-summary-score">@score / @_questions.Count (@pct%)</h2>
+                        <p class="eiken-summary-note">
+                            @(pct >= 60 ? "Solid run—review any red cards below or shuffle a fresh set." : "Good reps—check the explanations below and try another round.")
+                        </p>
+                    </div>
+                    <button type="button" class="eiken-btn eiken-btn--primary" @onclick="LoadQuestions">
+                        New Round
+                    </button>
+                </section>
+            }
+
+            <div class="eiken-list">
+                @for (int i = 0; i < _questions.Count; i++)
+                {
+                    var idx = i;
+                    var q = _questions[idx];
+                    var picked = _answers.TryGetValue(q.Id, out var a) ? a : -1;
+                    var cardClass = GetCardClass(picked, q.CorrectChoiceIndex);
+
+                    @if (!string.IsNullOrEmpty(q.Passage) && (idx == 0 || _questions[idx - 1].Passage != q.Passage))
+                    {
+                        <section class="eiken-glass eiken-card">
+                            <p class="eiken-prompt" style="white-space: pre-line;">@q.Passage</p>
+                        </section>
+                    }
+
+                    <article class="eiken-glass eiken-card @cardClass">
+                        <div class="eiken-card-bar" aria-hidden="true"></div>
+                        <div class="eiken-card-sheen" aria-hidden="true"></div>
+
+                        <div class="eiken-card-top">
+                            <span class="eiken-q-num">Q@(idx + 1)</span>
+                            <span class="eiken-q-tag">@StudyLabel(currentLevel.CurrentStudyType)</span>
+                        </div>
+
+                        <p class="eiken-prompt">@q.Prompt</p>
+
+                        <div class="eiken-choices">
+                            @for (int c = 0; c < q.Choices.Length; c++)
+                            {
+                                var choiceIdx = c;
+                                var choiceClass = GetChoiceClass(picked, choiceIdx, q.CorrectChoiceIndex);
+
+                                <button type="button"
+                                        class="eiken-choice @choiceClass"
+                                        disabled="@_submitted"
+                                        @onclick="@(() => _answers[q.Id] = choiceIdx)">
+                                    <span class="eiken-choice-idx">@(choiceIdx + 1)</span>
+                                    <span class="eiken-choice-text">@q.Choices[choiceIdx]</span>
+                                </button>
+                            }
+                        </div>
+
+                        @if (_submitted)
+                        {
+                            <div class="eiken-explanation">
+                                <strong>Explanation:</strong> @q.Explanation
+                            </div>
+                        }
+                    </article>
+                }
+            </div>
+
+            <footer class="eiken-glass eiken-footer">
+                <div class="eiken-progress">
+                    Answered <strong>@_answers.Count</strong> of <strong>@_questions.Count</strong>
+                </div>
+
+                <div class="eiken-footer-actions">
+                    <button type="button" class="eiken-btn eiken-btn--soft" @onclick="LoadQuestions">
+                        Shuffle
+                    </button>
+
+                    @if (!_submitted)
+                    {
+                        <button type="button" class="eiken-btn eiken-btn--primary" @onclick="@(() => _submitted = true)">
+                            Submit Quiz
+                        </button>
+                    }
+                    else
+                    {
+                        <span class="eiken-score-badge">Score: @Score() / @_questions.Count</span>
+                    }
+                </div>
+            </footer>
+        }
+    </div>
+</div>
+
+@code {
+    private List<EikenQuestion> _questions = new();
+    private Dictionary<int, int> _answers = new();
+    private bool _submitted;
+
+    protected override void OnInitialized() => LoadQuestions();
+
+    private void LoadQuestions()
+    {
+        _answers.Clear();
+        _submitted = false;
+        _questions = new List<EikenQuestion>();
+
+        var grade = (EikenGrade)currentLevel.CurrentLevelIndex; // 0 = Grade 5 ... 7 = Grade 1
+        if (!Enum.IsDefined(grade)) return;
+
+        var sections = SectionsFor(currentLevel.CurrentStudyType);
+        var matches = EikenExam.GetQuestions(grade)
+            .Where(q => sections.Contains(q.Section))
+            .ToList();
+
+        // Passage questions keep their order; standalone questions are shuffled.
+        var ordered = currentLevel.CurrentStudyType == 3
+            ? matches
+            : matches.OrderBy(_ => Random.Shared.Next()).ToList();
+
+        _questions = ordered.Select(ShuffleChoices).ToList();
+    }
+
+    private static QuestionSection[] SectionsFor(int studyType) => studyType switch
+    {
+        0 => new[] { QuestionSection.DialogueCompletion },
+        1 => new[] { QuestionSection.VocabularyAndGrammar },
+        2 => new[] { QuestionSection.WordOrderConstruction },
+        3 => new[] { QuestionSection.PassageCloze, QuestionSection.ReadingComprehension },
+        _ => new[] { QuestionSection.VocabularyAndGrammar }
+    };
+
+    // Returns a copy so the shared question bank is never modified.
+    private static EikenQuestion ShuffleChoices(EikenQuestion q)
+    {
+        var order = Enumerable.Range(0, q.Choices.Length).OrderBy(_ => Random.Shared.Next()).ToArray();
+        return new EikenQuestion
+        {
+            Id = q.Id,
+            Section = q.Section,
+            Passage = q.Passage,
+            Prompt = q.Prompt,
+            Choices = order.Select(i => q.Choices[i]).ToArray(),
+            CorrectChoiceIndex = Array.IndexOf(order, q.CorrectChoiceIndex),
+            Explanation = q.Explanation
+        };
+    }
+
+    private string AvailableText()
+    {
+        var grade = (EikenGrade)currentLevel.CurrentLevelIndex;
+        if (!Enum.IsDefined(grade)) return "That level index is not recognized. Pick a level again.";
+
+        var names = Enumerable.Range(0, 4)
+            .Where(t => EikenExam.GetQuestions(grade).Any(q => SectionsFor(t).Contains(q.Section)))
+            .Select(StudyLabel);
+
+        return "This level has: " + string.Join(", ", names) + ".";
+    }
+
+    private int Score() =>
+        _questions.Count(q => _answers.TryGetValue(q.Id, out var a) && a == q.CorrectChoiceIndex);
+
+    private string GetCardClass(int picked, int correctIndex)
+    {
+        if (!_submitted) return string.Empty;
+        if (picked == -1) return "eiken-card--missed";
+        return picked == correctIndex ? "eiken-card--right" : "eiken-card--wrong";
+    }
+
+    private string GetChoiceClass(int picked, int choiceIdx, int correctIndex)
+    {
+        if (!_submitted)
+            return picked == choiceIdx ? "eiken-choice--selected" : string.Empty;
+
+        if (choiceIdx == correctIndex)
+            return "eiken-choice--right";
+
+        if (choiceIdx == picked && picked != correctIndex)
+            return "eiken-choice--wrong";
+
+        return string.Empty;
+    }
+
+    private static string LevelLabel(int idx) => idx switch
+    {
+        0 => "Eiken 5",
+        1 => "Eiken 4",
+        2 => "Eiken 3",
+        3 => "Eiken Pre-2",
+        4 => "Eiken Pre-2+",
+        5 => "Eiken 2",
+        6 => "Eiken Pre-1",
+        7 => "Eiken 1",
+        _ => $"Level {idx}"
+    };
+
+    private static string StudyLabel(int type) => type switch
+    {
+        0 => "Conversation",
+        1 => "Vocab",
+        2 => "Grammar",
+        3 => "Reading",
+        _ => "Study"
+    };
+}

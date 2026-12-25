@@ -1,0 +1,70 @@
+﻿@page "/"
+@namespace WebLASolution
+@inject NavigationManager Navigation
+
+<div class="home-page">
+    <TopStuff />
+
+    <div class="home-hero">
+        <div class="home-logo">
+            <img src="Images/Lesson4UtartLogo.jpeg" alt="English Skills For Kids" />
+        </div>
+
+        <SimpleAnim />
+
+        <div class="home-title-group">
+            <span class="home-kicker">Interactive Study Portal</span>
+            <h1 class="home-title">English Skills</h1>
+            <p class="home-subtitle">Choose a focus area to pick your Eiken level and jump into practice.</p>
+        </div>
+
+        <div class="mode-grid">
+            @foreach (var mode in Modes)
+            {
+            <button type="button"
+                    class="mode-card mode-card--@mode.Key"
+                    @onclick="() => SelectMode(mode.StudyType)">
+                <span class="mode-card-bar" aria-hidden="true"></span>
+                <span class="mode-card-sheen" aria-hidden="true"></span>
+                <span class="mode-card-jp">@mode.Japanese</span>
+                <span class="mode-card-en">@mode.Label</span>
+                <span class="mode-card-hint">@mode.Hint</span>
+            </button>
+            }
+        </div>
+    </div>
+</div>
+
+@code
+{
+private sealed record StudyModeItem(string Key, int StudyType, string Japanese, string Label, string Hint);
+
+private static readonly StudyModeItem[] Modes =
+[
+new("convo", 0, "英検", "練習テスト", ""),
+new("vocab", 1, "語彙", "Vocabulary", ""),
+new("grammar", 2, "文法", "Grammar", "Patterns & sentence structure")
+];
+
+// Page Update
+int UpdateRate = 100;
+CancellationTokenSource cts;
+
+protected override void OnInitialized()
+{
+cts = new CancellationTokenSource();
+//FixedUpdate.UpdateAsync(cts.Token, PageUpdate, UpdateRate);
+//currentLevel.Reset(); // Reset Saved Params
+}
+
+void PageUpdate()
+{
+StateHasChanged();
+}
+
+private void SelectMode(int studyType)
+{
+//currentLevel.CurrentStudyType = studyType;
+Navigation.NavigateTo("/EikenSelect");
+}
+}

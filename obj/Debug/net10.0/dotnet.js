@@ -5,7 +5,7 @@ var e=!1;const t=async()=>WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,
   "mainAssemblyName": "Lesson4ULanguageApp",
   "applicationEnvironment": "Development",
   "resources": {
-    "hash": "sha256-RhLT4VhIfrEZUv3nAgHT2YeEejCs70FTmlMbeg2lKKw=",
+    "hash": "sha256-r0gruyQu+9dTf6aXW/jWU4Zjpm2GmkD9d4kq6BVKifk=",
     "jsModuleNative": [
       {
         "name": "dotnet.native.xanz2e7ksm.js"
@@ -1039,15 +1039,15 @@ var e=!1;const t=async()=>WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,
       },
       {
         "virtualPath": "Lesson4ULanguageApp.wasm",
-        "name": "Lesson4ULanguageApp.a7i1hos5rh.wasm",
-        "integrity": "sha256-ZiOQ8cgZ9BcTFD5TEqBLny947Y24aVveGOwJ22IC16I="
+        "name": "Lesson4ULanguageApp.geti2grimp.wasm",
+        "integrity": "sha256-qOijscLznW/lxdemmv6rFicA/q/Lty8jeq/mc+EaYg0="
       }
     ],
     "pdb": [
       {
         "virtualPath": "Lesson4ULanguageApp.pdb",
-        "name": "Lesson4ULanguageApp.xac6fhpljo.pdb",
-        "integrity": "sha256-yaZgeO9F+AEhuzFIgttX2HXWUpmXkWuoW/++8FVc0SE="
+        "name": "Lesson4ULanguageApp.q9hkacvimr.pdb",
+        "integrity": "sha256-bv5jOOz5ux1m5PqNeXN/jrJ9o61UdbSds32PRBol0zw="
       }
     ],
     "libraryInitializers": [

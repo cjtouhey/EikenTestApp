@@ -37,7 +37,7 @@ jobs:
           action: "upload"
           ###### Repository/Build Configurations - These values can be configured to match your app requirements. ######
           # For more information regarding Static Web App workflow configurations, please visit: https://aka.ms/swaworkflowconfig
-          app_location: "./publish/wwwroot" # Pre-built Blazor WASM static files
+          app_location: "/" # Pre-built Blazor WASM static files
           api_location: "/Api" # Api source code path - optional
           output_location: "" # Already pointing at publish/wwwroot above
           skip_app_build: true
